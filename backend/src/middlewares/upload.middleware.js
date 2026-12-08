@@ -36,6 +36,7 @@ const PATHS = {
   photos: path.join(UPLOAD_BASE, 'photos'),
   disciplinaryIncidents: path.join(UPLOAD_BASE, 'disciplinary-incidents'),
   ticketAttachments: path.join(UPLOAD_BASE, 'ticket-attachments'),
+  routeEvidence: path.join(UPLOAD_BASE, 'route-evidence'),
 };
 
 // Asegurar que todos los directorios existan
@@ -154,6 +155,14 @@ const uploadTicketAttachments = multer({
   storage: createStorage(PATHS.ticketAttachments),
   fileFilter: fileFilter,
   limits: { fileSize: 10 * 1024 * 1024, files: 5 }
+});
+
+// Upload para evidencia de cierre de rutas (bitácora, foto/ubicación,
+// factura SAT) — un archivo por llamada, el frontend sube de una en una.
+const uploadRouteEvidence = multer({
+  storage: createStorage(PATHS.routeEvidence),
+  fileFilter: fileFilter,
+  limits: { fileSize: 10 * 1024 * 1024, files: 1 }
 });
 
 // ============================================================
@@ -296,6 +305,7 @@ module.exports = {
   uploadPhoto,
   uploadDisciplinaryIncident,
   uploadTicketAttachments,
+  uploadRouteEvidence,
   ensureUploadDirs,
   handleMulterError,
   validateFileContent

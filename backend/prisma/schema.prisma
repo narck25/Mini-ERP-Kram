@@ -34,6 +34,8 @@ model User {
   ticketAttachmentsSubidos          TicketAttachment[]
   ticketComments                    TicketComment[]
   notifications                     UserNotification[]
+  routeRequestsAutorizadosOperacion RouteRequest[]               @relation("RouteAutorizaOperacion")
+  routeRequestsAutorizadosFinanzas  RouteRequest[]               @relation("RouteAutorizaFinanzas")
 
   @@map("users")
 }
@@ -146,6 +148,7 @@ model Employee {
   uniformDeliveriesMade         UniformDelivery[]            @relation("UniformeEntregador")
   inventoryAdjustmentsRequested InventoryAdjustmentRequest[] @relation("AjusteSolicitante")
   vacationRequests              VacationRequest[]            @relation("VacacionesSolicitante")
+  routeRequests                 RouteRequest[]               @relation("RouteRequestSolicitante")
   incapacidades                 Incapacidad[]                @relation("IncapacidadEmpleado")
   probationEvaluations          ProbationEvaluation[]        @relation("ProbationEmpleado")
   disciplinaryIncidents         DisciplinaryIncident[]       @relation("DisciplinaryEmpleado")
@@ -441,6 +444,7 @@ enum ModuleType {
   DISCIPLINA
   TICKETS
   ASISTENCIA
+  RUTAS_COMBUSTIBLE
 }
 
 enum StationeryStatus {
@@ -1180,4 +1184,115 @@ model UserNotification {
   @@index([userId, leida])
   @@index([userId, createdAt])
   @@map("user_notifications")
+}
+
+// ─── RUTAS Y COMBUSTIBLE (solicitud y control de traslados en campo) ───
+// Flujo: PENDIENTE -> (jefe directo autoriza operación/rutas) ->
+// AUTORIZADO_OPERACION -> (Finanzas autoriza/asigna recursos) ->
+// AUTORIZADO_FINANZAS -> (colaborador hace el cierre: km reales, odómetro
+// final, evidencia) -> CERRADO. CANCELADO disponible antes del cierre.
+// Mismo patrón de aprobación secuencial que Compras/Vacaciones.
+
+enum TipoTraslado {
+  LOCAL
+  FORANEO
+}
+
+enum RouteRequestStatus {
+  PENDIENTE
+  AUTORIZADO_OPERACION
+  RECHAZADO_OPERACION
+  AUTORIZADO_FINANZAS
+  RECHAZADO_FINANZAS
+  CERRADO
+  CANCELADO
+}
+
+enum RouteEvidenceTipo {
+  BITACORA_VISITA
+  EVIDENCIA_FOTO_UBICACION
+  FACTURA_SAT
+}
+
+model RouteRequest {
+  id             String             @id @default(cuid())
+  folio          Int                @default(autoincrement())
+  solicitanteId  String
+  fechaSolicitud DateTime           @default(now())
+  periodoInicio  DateTime
+  periodoFin     DateTime
+  tipoTraslado   TipoTraslado
+  estatus        RouteRequestStatus @default(PENDIENTE)
+
+  marcaModeloVehiculo String?
+  placas              String?
+  odometroInicial     Float?
+  odometroFinal       Float?
+
+  autorizadoOperacionPorId   String?
+  fechaAutorizacionOperacion DateTime?
+  comentarioOperacion        String?
+
+  autorizadoFinanzasPorId   String?
+  fechaAutorizacionFinanzas DateTime?
+  comentarioFinanzas        String?
+
+  // Combustible local
+  litrosAsignados Float?
+  montoAutorizado Float?
+
+  // Viaje foráneo
+  estadoDestino       String?
+  casetasEstimadas    Float?
+  viaticosSolicitados Float?
+  combustibleForaneo  Float?
+
+  desviacionJustificacion String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  solicitante            Employee        @relation("RouteRequestSolicitante", fields: [solicitanteId], references: [id])
+  autorizadoOperacionPor User?           @relation("RouteAutorizaOperacion", fields: [autorizadoOperacionPorId], references: [id])
+  autorizadoFinanzasPor  User?           @relation("RouteAutorizaFinanzas", fields: [autorizadoFinanzasPorId], references: [id])
+  stops                  RouteStop[]
+  evidencias             RouteEvidence[]
+
+  @@index([estatus, fechaSolicitud])
+  @@index([solicitanteId])
+  @@map("route_requests")
+}
+
+model RouteStop {
+  id          String   @id @default(cuid())
+  requestId   String
+  fecha       DateTime
+  origen      String
+  destino     String
+  motivo      String
+  kmEstimados Float
+  kmReales    Float?
+  createdAt   DateTime @default(now())
+
+  request RouteRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+  @@map("route_stops")
+}
+
+model RouteEvidence {
+  id            String            @id @default(cuid())
+  requestId     String
+  tipo          RouteEvidenceTipo
+  archivoUrl    String
+  nombreArchivo String
+  mimeType      String            @default("application/octet-stream")
+  sizeBytes     Int?
+  uploadedById  String?
+  uploadedAt    DateTime          @default(now())
+
+  request RouteRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+  @@map("route_evidences")
 }

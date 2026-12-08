@@ -78,6 +78,7 @@ const operationalEvaluationRoutes = loadRoute('operational-evaluation', './route
 const disciplinaryIncidentRoutes = loadRoute('disciplinary-incident', './routes/disciplinaryIncident.routes');
 const ticketRoutes = loadRoute('ticket', './routes/ticket.routes');
 const notificationCenterRoutes = loadRoute('notification-center', './routes/notificationCenter.routes');
+const routeRequestRoutes = loadRoute('route-request', './routes/route-request.routes');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -197,6 +198,7 @@ app.use('/api', ticketRoutes);
 app.use('/api', rolesRoutes);
 app.use('/api', notificationsRoutes);
 app.use('/api', notificationCenterRoutes);
+app.use('/api', routeRequestRoutes);
 app.use('/api', seedRoutes);
 
 // ============================================================

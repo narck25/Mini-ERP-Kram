@@ -72,6 +72,12 @@ const MODULES_CONFIG = {
     label: 'Mi Asistencia',
     description: 'Ver el propio historial de entradas y salidas',
     enabled: true
+  },
+  RUTAS_COMBUSTIBLE: {
+    key: 'RUTAS_COMBUSTIBLE',
+    label: 'Rutas y Combustible',
+    description: 'Solicitud y control de rutas, kilometraje y traslados en campo',
+    enabled: true
   }
 };
 

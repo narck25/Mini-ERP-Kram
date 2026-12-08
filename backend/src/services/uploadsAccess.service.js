@@ -22,6 +22,7 @@ const { canAccessCandidateFile } = require('../controllers/candidate.controller'
 const { canViewPurchaseRequest } = require('./purchases/purchase.service')._helpers;
 const { canManage: canManageDisciplinaryIncident } = require('./disciplinaryIncident.service');
 const ticketService = require('./ticket.service');
+const RouteRequestService = require('./routes/route-request.service');
 
 const RULES = {
   // Fotos de perfil: se muestran en el expediente y en avatares de
@@ -100,6 +101,14 @@ const RULES = {
       });
       if (!attachment) return false;
       return ticketService.canView(req.user, attachment.ticket);
+    }
+  },
+
+  'route-evidence': {
+    authorize: async (req, fullPath) => {
+      const evidencia = await prisma.routeEvidence.findFirst({ where: { archivoUrl: fullPath } });
+      if (!evidencia) return false;
+      return RouteRequestService.canViewEvidencia(req.user, evidencia);
     }
   }
 };
