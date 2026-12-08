@@ -21,6 +21,7 @@ export { probationApi } from './probation'
 export { disciplinaryIncidentApi } from './disciplinaryIncidents'
 export { ticketApi } from './tickets'
 export { notificationCenterApi } from './notifications-center'
+export { routeRequestApi } from './routeRequests'
 
 export const healthApi = {
   check: () => require('./client').default.get('/health'),

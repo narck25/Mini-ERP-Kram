@@ -20,6 +20,7 @@ export const myPortalNavigation = [
   { name: 'Papelería', href: '/compras/papeleria', icon: '📄', module: 'COMPRAS', category: 'Mis Solicitudes' },
   { name: 'Mis Vacaciones', href: '/vacaciones/mis-solicitudes', icon: '🏖️', module: 'VACACIONES', category: 'Mis Solicitudes' },
   { name: 'Mis Tickets TI', href: '/ti/mis-tickets', icon: '🎫', module: 'TICKETS', category: 'Mis Solicitudes' },
+  { name: 'Mis Traslados', href: '/traslados/mis-solicitudes', icon: '🚗', module: 'RUTAS_COMBUSTIBLE', category: 'Mis Solicitudes' },
 ]
 
 // Sección 2: "Administración" (Gestión Total)
@@ -43,6 +44,10 @@ export const adminNavigation = [
   { name: 'Permisos y Roles', href: '/dashboard/accesos', icon: '🔐', module: 'CONFIGURACION', roles: ['ADMIN'], category: 'Sistema' },
   { name: 'Usuarios', href: '/dashboard/usuarios', icon: '👤', module: 'CONFIGURACION', roles: ['ADMIN'], category: 'Sistema' },
   { name: 'Tickets de TI', href: '/dashboard/ti', icon: '🎫', module: 'TICKETS', roles: ['ADMIN', 'SISTEMAS'], category: 'Sistema' },
+  // Sin filtro de roles a propósito: "Finanzas" no es un rol del sistema (es
+  // cualquier empleado con área = Finanzas, mismo criterio que Compras usa
+  // para su aprobador de Finanzas) — el módulo es el único control de acceso.
+  { name: 'Rutas y Combustible', href: '/dashboard/traslados', icon: '🚗', module: 'RUTAS_COMBUSTIBLE', category: 'Compras' },
 ]
 
 // Navegación del menú desplegable del usuario
