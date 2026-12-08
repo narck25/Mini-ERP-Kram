@@ -450,7 +450,7 @@ export default function TrasladosAdminPage() {
                 </button>
               </div>
               <p className="text-sm text-gray-500 mb-4">
-                Monto total autorizado por Finanzas, agrupado por solicitante (rutas en estado "Autorizado — listo para viajar" o "Cerrado").
+                Monto total autorizado por Finanzas, agrupado por solicitante (rutas en estado &quot;Autorizado — listo para viajar&quot; o &quot;Cerrado&quot;).
                 {gastoPorSolicitante.length > 8 && ' Gráfica: top 8 — la tabla de abajo muestra todos.'}
               </p>
               <ResponsiveContainer width="100%" height={300}>
